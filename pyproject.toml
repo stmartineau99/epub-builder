@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "epub-builder"
+version = "0.1.0"
+description = "Build Chinese reading epubs: zhuyin, vertical layout, illustrations"
+requires-python = ">=3.10"
+dependencies = ["pypinyin", "lxml", "numpy", "opencc"]  # plus OpenCV (cv2); env epub-ocr has opencv-contrib-python
+
+[project.optional-dependencies]
+ocr = ["paddleocr"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+epub_builder = ["assets/*.css", "assets/fonts/*"]

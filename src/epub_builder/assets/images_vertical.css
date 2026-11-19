@@ -1,0 +1,69 @@
+/* Vertical text (with vertical.css): storybook layout. A picture starts a page and sits across its bottom; the
+   text columns fill the space above it. Its size class sets how much of the page's height it takes.
+
+   div.picture is in the text flow and carries the page break (browsers ignore break-before on floats, so a
+   floated picture would sit wherever the text before it ends and run over two pages). Its .frame is the float.
+
+   Page size from readest's --page-w / --page-h (images.css), never vh: in vertical paginated mode readest
+   stretches the iframe to the whole chapter, so 1vh is a hundredth of the chapter. The frame is the page width
+   minus body's side padding (vertical.css); --available-width already excludes the page margins. A narrower
+   frame lets text columns run beside the picture, and over it (see projects/小王子/README.md). */
+div.picture {
+  --share: 0.45;
+  --frame-w: calc(var(--page-w, 100vw) - 3em);  /* --available-width already excludes the page margins */
+  --side: 1.5em;  /* space at the picture's left and right, inside the text block */
+  --img-w: calc(var(--frame-w) - 2 * var(--side));
+  margin: 0;
+  break-before: page;
+  -webkit-column-break-before: always;
+  page-break-before: always;
+}
+div.picture.size-tiny {
+  --share: 0.2;
+}
+div.picture.size-small {
+  --share: 0.3;
+}
+div.picture.size-large {
+  --share: 0.65;
+}
+div.picture.size-huge {
+  --share: 0.8;
+}
+div.picture > .frame {
+  float: inline-end;  /* inline end = the bottom of the page in vertical text */
+  width: var(--frame-w);
+  /* readest injects div:has(> img) { max-width: 100% !important }, which matches this frame and can narrow it:
+     the text then flows into the freed space beside the picture while the picture keeps its size and covers it.
+     min-width always wins over max-width, !important or not. */
+  min-width: var(--frame-w);
+  /* the frame shrinks to the picture (a wide picture is limited by the width), so the gap to the text above is
+     always the margin; minus body's top/bottom padding */
+  --frame-h: min(calc((var(--page-h, 100vh) - 4em) * var(--share)), calc(var(--img-w) / var(--aspect, 1)));
+  height: var(--frame-h);
+  /* the frame keeps the whole width, so no text column fits beside it; the picture gets space at its sides */
+  box-sizing: border-box;
+  padding-left: var(--side);
+  padding-right: var(--side);
+  margin-inline-start: 1.5em;  /* room between the text above and the picture */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+/* narrow pictures (.wrap, chosen at build time by images.html.wraps): the frame is only as wide as the picture
+   plus the gap on its text side, at the page's right edge (where reading starts), and the text columns run
+   down beside it */
+div.picture.wrap > .frame {
+  --wrap-w: calc(var(--frame-h) * var(--aspect, 1) + var(--side));
+  width: var(--wrap-w);
+  min-width: var(--wrap-w);
+  padding-right: 0;
+}
+/* readest replaces max-width with the page width in vertical text and keeps max-height, so a wide picture is
+   limited through its height: the frame's height, or the picture's width (--img-w) over the picture's aspect ratio */
+div.picture img {
+  max-width: 100%;
+  max-height: min(100%, calc(var(--img-w) / var(--aspect, 1)));
+}

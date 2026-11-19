@@ -1,0 +1,52 @@
+/* Colour pictures (images.html.get_image_html): div.picture.size-{tiny,small,medium,large,huge}. This file: horizontal
+   text, where a picture is a block between paragraphs; images_vertical.css replaces the layout for vertical
+   text (the --page-w / --page-h defined here are used there too).
+   Each size is a share of the reader's page, in both directions, worked out on every layout, so it follows the
+   screen, orientation, font size and scrolled/paginated mode.
+
+   Page size: readest's paginator puts the page's content box on <html> as --available-width/--available-height
+   (unitless px), in scrolled and paginated mode. Viewport units are only a fallback: in vertical paginated mode
+   the iframe is stretched to the whole chapter, so 1vh there is a hundredth of the chapter, not of the page.
+
+   Direction: readest keeps a book's max-height in vertical text but overwrites its max-width with the page
+   width (and the other way round in horizontal text), so each limit is written for both properties, with the
+   picture's aspect ratio (--aspect = width / height, set on the img) converting one into the other. */
+html {
+  --page-w: calc(var(--available-width) * 1px);
+  --page-h: calc(var(--available-height) * 1px);
+}
+div.picture {
+  --fit-w: 0.75;
+  --fit-h: 0.6;
+  text-align: center;
+  text-indent: 0;
+  /* room between the picture and the text around it (in vertical text: the columns on either side) */
+  margin-block: 1.5em;
+  margin-inline: 0;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+}
+div.picture.size-tiny {
+  --fit-w: 0.35;
+  --fit-h: 0.25;
+}
+div.picture.size-small {
+  --fit-w: 0.5;
+  --fit-h: 0.35;
+}
+div.picture.size-large,
+div.picture.size-huge {
+  --fit-w: 1;
+  --fit-h: 1;
+}
+div.picture img {
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  /* the smaller of: the share of the page's height, and the share of its width turned into a height */
+  max-height: min(calc(var(--page-h, 100vh) * var(--fit-h)),
+                  calc(var(--page-w, 100vw) * var(--fit-w) / var(--aspect, 1)));
+  max-width: min(calc(var(--page-w, 100vw) * var(--fit-w)),
+                 calc(var(--page-h, 100vh) * var(--fit-h) * var(--aspect, 1)));
+}

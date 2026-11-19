@@ -1,0 +1,68 @@
+/* CMEX standard zhuyin font: its vert feature places the tone marks */
+@font-face {
+  font-family: BopomofoRuby;
+  src: url(../fonts/BopomofoRuby1909-v1-Regular.ttf);
+}
+html {
+  writing-mode: vertical-rl;
+  -epub-writing-mode: vertical-rl;
+  -webkit-writing-mode: vertical-rl;
+  color-scheme: light;
+  background: #fff;
+  color: #000;
+}
+body {
+  line-height: 2;
+  background: #fff;
+  color: #000;
+  padding: 2em 1.5em;
+}
+p {
+  margin: 0;
+  text-indent: 2em;
+}
+rt {
+  font-family: BopomofoRuby;
+  font-size: 0.35em;
+  text-orientation: upright;
+  text-align: center;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+/* a long press on a name selects all of it, not single characters */
+.name {
+  -webkit-user-select: all;
+  user-select: all;
+}
+/* tate-chu-yoko: chapter numbers upright, two digits side by side in one character cell */
+.tcy {
+  -webkit-text-combine: horizontal;
+  -epub-text-combine: horizontal;
+  text-combine-upright: all;
+}
+/* generated content: the reading is never part of a text selection */
+rt::before {
+  content: attr(data-zy);
+}
+/* the figure starts a page and reserves its bottom third; text columns fill the top two thirds */
+div.illustration {
+  float: inline-end;
+  width: calc(100vw - 3em);
+  height: 33vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-indent: 0;
+  break-before: page;
+  -webkit-column-break-before: always;
+  page-break-before: always;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
+}
+/* the drawing is a text-coloured fill masked by the cutout, so it follows the reader's theme */
+div.illustration svg {
+  max-width: 100%;
+  max-height: 100%;
+}

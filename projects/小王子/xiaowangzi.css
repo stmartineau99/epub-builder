@@ -1,0 +1,5 @@
+/* centred lines of the dedication */
+p.center {
+  text-indent: 0;
+  text-align: center;
+}
