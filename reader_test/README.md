@@ -4,11 +4,11 @@ Render a built epub in foliate-js's own `reader.html` (the paginator readest use
 (Android's WebView engine) and WebKit (iOS), to see and measure layout bugs without the phone.
 
 ```
-D=~/Documents/Chinese/tools/epub-builder/reader_test
-mkdir -p /tmp/fserve && ln -sfn ~/Documents/Chinese/readest/packages/foliate-js /tmp/fserve/foliate-js
-cp ~/Documents/Chinese/books/小王子.epub /tmp/fserve/book.epub
+D=~/Chinese/tools/epub-builder/reader_test
+mkdir -p /tmp/fserve && ln -sfn ~/Chinese/readest/packages/foliate-js /tmp/fserve/foliate-js
+cp ~/Chinese/books/小王子.epub /tmp/fserve/book.epub
 python3 -m http.server 8765 --directory /tmp/fserve &
-cd ~/Documents/Chinese/readest   # for its node_modules (Playwright 1.60)
+cd ~/Chinese/readest   # for its node_modules (Playwright 1.60)
 micromamba run -n readest node $D/shoot.mjs chromium ch006 paginated /tmp/shot.png   # 7 pages → /tmp/shot_0.png …
 micromamba run -n readest node $D/measure.mjs chromium "" /tmp/m.png   # boxes of the first picture, as JSON
 ```

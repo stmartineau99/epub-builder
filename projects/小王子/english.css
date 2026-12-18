@@ -1,0 +1,12 @@
+/* English chapters are horizontal inside the vertical book; readest reads the writing mode of each file's body */
+html:has(body > section.english) {
+  writing-mode: horizontal-tb;
+  -epub-writing-mode: horizontal-tb;
+  -webkit-writing-mode: horizontal-tb;
+}
+section.english {
+  line-height: 1.5;
+}
+section.english p {
+  text-indent: 1.5em;
+}

@@ -1,6 +1,6 @@
 # epub-builder
 
-Builds Chinese reading epubs for the readest fork: generated zhuyin, vertical right-to-left layout, illustrations. Finished books go to `~/Documents/Chinese/books/<title>.epub`; options don't change the name, so a new build replaces the last one.
+Builds Chinese reading epubs for the readest fork: generated zhuyin, vertical right-to-left layout, illustrations. Finished books go to `~/Chinese/books/<title>.epub`; options don't change the name, so a new build replaces the last one.
 
 ## Layout
 
@@ -8,6 +8,7 @@ Builds Chinese reading epubs for the readest fork: generated zhuyin, vertical ri
 |---|---|
 | `src/epub_builder/` | shared code, installed as the package `epub_builder` |
 | `projects/<book>/` | one folder per book: its own `build.py`, `names.tsv`, corrections, and a git-ignored `out/` (downloads, OCR, cutouts, markdown) |
+| `reader_test/` | renders a built epub in foliate-js's reader (the paginator readest uses) with Playwright, to measure layout bugs without the phone; see its `README.md` |
 
 Shared modules:
 
@@ -21,14 +22,14 @@ Shared modules:
 | `epub_io.py` | read an existing epub's metadata, TOC, cover; DRM check |
 | `annotate.py` | add zhuyin to any text epub, keeping its formatting: `python -m epub_builder.annotate book.epub [--vertical]` |
 | `ocr/` | scanned (fixed-layout, vertical, zhuyin) books: `pages` (PaddleOCR) → `images.extract_figures` → `images.cut_figures`; `paragraphs` rebuilds paragraphs from the OCR |
-| `assets/` | `vertical.css`, `images.css` (colour pictures sized by class as a share of the reader's page), BopomofoRuby font (OFL-1.1) |
+| `assets/` | `vertical.css`, `images.css` and `images_vertical.css` (colour pictures sized by class as a share of the reader's page; storybook layout in vertical text), BopomofoRuby font (OFL-1.1) |
 
 ## Environment
 
 micromamba env `epub-ocr` (pypinyin, lxml, opencv-contrib, PaddleOCR, pandoc, opencc), with this repo installed editable:
 
 ```
-micromamba run -n epub-ocr pip install -e ~/Documents/Chinese/tools/epub-builder
+micromamba run -n epub-ocr pip install -e ~/Chinese/tools/epub-builder
 ```
 
 Run project scripts from their folder: `cd projects/<book> && micromamba run -n epub-ocr python build.py …`.
@@ -50,6 +51,8 @@ python build.py [--chapters 1-2] [--script simplified] [--no-zhuyin] [--no-illus
 Defaults: traditional, zhuyin, illustrations, vertical. Output is `books/小王子.epub` whatever the options. One chapter per Roman numeral (I–XXVII), the dedication before them. Pictures are cut out of their white background; `cover.py` makes the cover from xwz00 (Saint-Exupéry's prince with the birds, the site's French title and watermark erased) with the Chinese title; xwz00 is not used in the text. `cut_images.py` removes the paper around each drawing (white inside stays; `--enclosed` removes that too) and trims the margins.
 
 ### 巧克力冒險工廠 (OCR of a fixed-layout epub, already traditional)
+
+Full documentation (OCR, drawings, shared text steps, problems and solutions): [`projects/巧克力冒險工廠/README.md`](projects/巧克力冒險工廠/README.md).
 
 Put the source epub in `projects/巧克力冒險工廠/source/` (git-ignored), then:
 

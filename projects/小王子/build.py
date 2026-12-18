@@ -17,6 +17,7 @@ from epub_builder.zhuyin import add_names, add_zhuyin, load_names
 
 from cover import make_cover
 from cut_images import cut_all
+from english import load_english
 from fetch import PAGES
 
 HERE = Path(__file__).resolve().parent
@@ -25,6 +26,7 @@ ROMAN = re.compile(r"^[IVXL]+$")
 SKIP_IMAGES = {"xwz00"}  # the site's title graphic, with its watermark
 END = "全文完"
 TITLE = "小王子"
+BILINGUAL_TITLE = "小王子_中英"
 AUTHOR = {"traditional": "[法] 聖埃克蘇佩里", "simplified": "[法] 圣埃克苏佩里"}  # s2tw turns 里 into 裡
 
 
@@ -84,9 +86,20 @@ def picture_html(name, alt, sizes):
     return get_image_html(f"cutouts/{name}.png", alt, size, aspect, wrap=wraps(size, aspect))
 
 
+def english_section(heading, paragraphs):
+    """An English section: its own file, horizontal (english.css), lang en."""
+    def convert(text):
+        return html.escape(text.replace("--", "---"), quote=False)  # pandoc's smart typography: --- is an em dash
+
+    return f"{heading} {{.english .unnumbered lang=en}}", [convert(text) for text in paragraphs]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_common_args(parser)
+    parser.add_argument("--bilingual", action="store_true",
+                        help="each chapter in Chinese, then in English (Katherine Woods, horizontal); "
+                             "output books/小王子_中英.epub")
     args = parser.parse_args()
     traditional = args.script == "traditional"
     names = load_names(HERE / "names.tsv")
@@ -106,6 +119,8 @@ def main():
     if args.illustrations:
         cut_all([p["image"] for _, ps in chapters for p in ps if isinstance(p, dict)])
 
+    english = dict(load_english()) if args.bilingual else {}
+
     sections = []
     if not args.chapters or 1 in args.chapters:
         heading, *rest = dedication
@@ -116,14 +131,16 @@ def main():
             (picture_html(p["image"], to_traditional(p["alt"]) if traditional else p["alt"], sizes)
              if args.illustrations else None) if isinstance(p, dict)
             else convert(p) for p in paragraphs]))
+        if args.bilingual:
+            sections.append(english_section(f"Chapter {n}", english[n]))
     sections = [(h, [p for p in ps if p]) for h, ps in sections]
 
-    css = [HERE / "xiaowangzi.css"]
+    css = [HERE / "xiaowangzi.css"] + ([HERE / "english.css"] if args.bilingual else [])
     if args.illustrations:
         css += [ASSETS / "images.css"] + ([ASSETS / "images_vertical.css"] if args.vertical else [])
     metadata = {"title": TITLE, "author": [AUTHOR[args.script]],
                 "lang": "zh-TW" if traditional else "zh-CN"}
-    epub_path = args.output or BOOKS_DIR / f"{TITLE}.epub"
+    epub_path = args.output or BOOKS_DIR / f"{BILINGUAL_TITLE if args.bilingual else TITLE}.epub"
     write_epub(sections, metadata, OUT / "book.md", epub_path, resource_path=OUT,
                cover=make_cover(TITLE, AUTHOR[args.script].removeprefix("[法] "), args.script) if args.illustrations else None,
                vertical=args.vertical, css=css)

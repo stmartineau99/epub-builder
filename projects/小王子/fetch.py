@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 BASE = "http://www.xiaowangzi.org/"
 PAGES = ["index.html", "xwz_04-06.html", "xwz_07-09.html", "xwz_10-12.html", "xwz_13-15.html", "xwz_16-20.html",
          "xwz_21-23.html", "xwz_24-25.html", "xwz_26-27.html"]
+ENGLISH_URL = "https://blogs.ubc.ca/edcp508/files/2016/02/TheLittlePrince.pdf"  # Katherine Woods
 IMAGE = re.compile(rb'src="(images/[^"]+\.jpg)"')
 
 
@@ -30,7 +31,8 @@ def main():
         images += [m.decode() for m in IMAGE.findall(html) if m.decode() not in images]
     for image in images:
         fetch(BASE + image, raw / image)
-    print(f"{len(PAGES)} pages, {len(images)} images -> {raw}")
+    fetch(ENGLISH_URL, HERE / "out" / "english" / "woods.pdf")
+    print(f"{len(PAGES)} pages, {len(images)} images -> {raw}; English text -> out/english/woods.pdf")
 
 
 if __name__ == "__main__":

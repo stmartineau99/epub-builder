@@ -1,0 +1,630 @@
+@namespace epub "http://www.idpf.org/2007/ops";
+
+
+  html {
+    /* The paginator forces this on the root in paginated mode only; scrolled
+       mode needs it too or a long URL runs past the viewport (#7154).
+       break-word, not anywhere: see the td, th rule (#5681). */
+    overflow-wrap: break-word !important;
+    --margin-top: 44px;
+    --margin-right: 16px;
+    --margin-bottom: 44px;
+    --margin-left: 16px;
+  }
+  html, body {
+    writing-mode: vertical-rl !important;
+    max-height: unset;
+    -webkit-touch-callout: none;
+    -webkit-user-select: text;
+  }
+  body {
+    overflow: unset;
+    zoom: 1;
+    padding: unset;
+    margin: unset;
+  }
+  /* -webkit-touch-callout on html/body does not reach descendant images in
+     Android WebView, and the native image callout collides with the reader's
+     touch handlers and can freeze the app */
+  img {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+  }
+  /* Chromium snaps a long press onto any link in reach of the finger, and a
+     link long press starts no selection (#6242); set while a touch is held */
+  html.link-touch-hold a[href] {
+    pointer-events: none !important;
+  }
+  /* Linked images must still receive Android's long-press contextmenu. */
+  html.link-touch-hold a[href] img:not([zy-enlarge-src="none"]),
+  html.link-touch-hold a[href] svg:not([zy-enlarge-src="none"]) image {
+    pointer-events: auto !important;
+  }
+  svg:where(:not([width])), img:where(:not([width])) {
+    width: auto;
+  }
+  svg:where(:not([height])), img:where(:not([height])) {
+    height: auto;
+  }
+  figure > div:has(img) {
+    height: auto !important;
+  }
+  /* enlarge the clickable area of links, in documents opted in by applyLinkHitArea */
+  html.link-hit-area a {
+    position: relative !important;
+  }
+  html.link-hit-area a::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+  /* the enlarged area swallows the text around a link, so a selection dragged
+     next to a footnote marker snaps away (#6566); set while text is selected */
+  html.text-selected a::before {
+    pointer-events: none;
+  }
+
+  .scroll-wrapper {
+    display: block;
+    overflow: auto;
+    max-width: 100%;
+    touch-action: pan-x pan-y;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-wrapper-fit {
+    overflow: visible;
+  }
+  .scroll-wrapper > table {
+    display: table !important;
+    max-width: 100%;
+  }
+  /* A scroll container is monolithic in CSS fragmentation, so a scrolling
+     wrapper can't break across columns: taller than the page, it overflows the
+     column and every row past the first page is clipped and unreachable
+     (#6129). Clamp the wrapper — not the table, whose max-height Chromium and
+     WebKit treat as a minimum — to one page so it scrolls vertically in place.
+     A fit wrapper is overflow:visible and its rows paginate normally. */
+  body.paginated-mode .scroll-wrapper:not(.scroll-wrapper-fit) {
+    max-height: calc(var(--available-height) * 1px);
+  }
+  pre, code {
+    white-space: pre-wrap !important;
+    scrollbar-width: none;
+  }
+  math {
+    overflow: auto;
+    scrollbar-width: none;
+    max-height: calc(var(--available-height) * 1px);
+  }
+  table, math {
+    max-width: calc(var(--available-width) * 1px);
+  }
+
+  .epubtype-footnote,
+  aside[epub|type~="endnote"],
+  aside[epub|type~="footnote"],
+  aside[epub|type~="note"],
+  aside[epub|type~="rearnote"] {
+    display: none;
+  }
+
+  /* Now begins really dirty hacks to fix some badly designed epubs */
+  .duokan-footnote-content,
+  .duokan-footnote-item {
+    display: none;
+  }
+
+  .duokan-image-gallery-cell {
+    height: calc(var(--available-height) * 1px);
+  }
+
+  .duokan-image-gallery-cell img {
+    height: 90%;
+  }
+
+  div:has(> img, > svg) {
+    max-width: 100% !important;
+  }
+
+  body.paginated-mode td:has(img), body.paginated-mode td :has(img) {
+    max-height: calc(var(--available-height) * 0.8 * 1px);
+  }
+
+  body.paginated-mode img {
+    max-width: 100%;
+    max-height: calc(var(--available-height) * 1px);
+    object-fit: contain;
+  }
+
+  body.paginated-mode svg {
+    max-width: 100%;
+    max-height: calc(var(--available-height) * 1px);
+  }
+
+  body.scroll-mode img {
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  figure.code {
+    overflow: unset !important;
+  }
+
+  /* some epubs set insane inline-block for p */
+  p {
+    display: block;
+  }
+
+  /* inline images without dimension */
+  .ie6 img {
+    width: unset;
+    height: unset;
+  }
+  sup img {
+    height: 1em;
+  }
+  img.has-text-siblings {
+    width: 1em;
+  }
+  /* Baseline is only Readest's default: applyImageStyle adds this class when the
+     book leaves vertical-align at its initial value, so an author-set value
+     (e.g. a CJK glyph-substitution image nudged with vertical-align: -0.15em)
+     keeps winning. See #4866. */
+  img.has-text-siblings-baseline {
+    vertical-align: baseline;
+  }
+  :is(div) > img.has-text-siblings[style*="object-fit"] {
+    display: block;
+    height: auto;
+    vertical-align: unset;
+  }
+  .duokan-footnote img:not([class]) {
+    width: 0.8em;
+    height: 0.8em;
+  }
+  div:has(img.singlepage) {
+    position: relative;
+    width: auto;
+    height: auto;
+  }
+  /* some mobi */
+  p[width][height] > img:only-child { 
+    width: unset !important;
+    height: unset !important;
+  }
+
+  /* page break */
+  body.paginated-mode div[style*="page-break-after: always"],
+  body.paginated-mode div[style*="page-break-after:always"],
+  body.paginated-mode p[style*="page-break-after: always"],
+  body.paginated-mode p[style*="page-break-after:always"] {
+    margin-bottom: calc(var(--available-height) * 1px);
+  }
+
+  .br {
+    display: flow-root;
+  }
+
+  .h5_mainbody {
+    overflow: unset !important;
+  }
+
+
+  html {
+    --default-text-align: justify;
+    hanging-punctuation: allow-end last;
+    orphans: 2;
+    widows: 2;
+  }
+  html, body {
+    text-align: var(--default-text-align);
+  }
+  /* Authored text-wrap: pretty (e.g. Standard Ebooks' core.css) makes engines
+     that justify with it (Safari 26+, recent Chromium) overshoot inter-word
+     gaps and blocks the Word Spacing setting (#5582). Only the style longhand
+     is reset so an authored nowrap mode survives, and only on justified text
+     containers so balanced headings keep their rag. */
+  html, body, p, li, blockquote, dd { text-wrap-style: auto !important; }
+  [align="left"] { text-align: left; }
+  [align="right"] { text-align: right; }
+  [align="center"] { text-align: center; }
+  [align="justify"] { text-align: justify; }
+  /* Some badly designed EPUBs put their line-height on body; drop it so the
+     Line Spacing setting below, not an inherited value, spaces the text. It
+     lives in this chunk so Use Book Layout lets the book's body value
+     inherit (#6088). */
+  body {
+    line-height: unset;
+  }
+  :is(hgroup, header) p {
+      text-align: unset;
+      hyphens: unset;
+  }
+  /* The div clause treats a div as paragraph-like only when every descendant is
+     inline formatting (INLINE_FORMATTING_TAGS). Anything injected into a book
+     paragraph at runtime — the translation target, its preserved markup, the
+     a11y skip link — must use a tag from that list, or the enclosing div drops
+     this whole rule and reverts to the book's default line spacing, indent and
+     hyphenation. */
+  p, blockquote, dd, div:not(:has(*:not(a, b, em, i, strong, u, span, font, sup, sub, small, mark))) {
+    line-height: 1.4 ;
+    word-spacing: 0px ;
+    letter-spacing: 0px ;
+    text-indent: 0em ;
+    -webkit-hyphens: auto ;
+    hyphens: auto ;
+    -webkit-hyphenate-limit-before: 3;
+    -webkit-hyphenate-limit-after: 2;
+    -webkit-hyphenate-limit-lines: 2;
+    hanging-punctuation: allow-end last;
+    widows: 2;
+  }
+  /* A book's li { margin: 0 2em } narrows the text again at every list level.
+     Override Book Layout drops the end side only: with ul { padding: 0 } the
+     start side is what keeps an outside marker on the page. */
+  li {
+    line-height: 1.4 ;
+    -webkit-hyphens: auto ;
+    hyphens: auto ;
+    
+  }
+  /* Shrinks the browser's 40px list padding, and never grows it at large font
+     sizes. The layer loses to every unlayered book rule, a reset like
+     * { padding: 0 } included, and still beats the browser's. */
+  
+  p.aligned-center, blockquote.aligned-center,
+  dd.aligned-center, div.aligned-center {
+    text-align: center ;
+  }
+  p.aligned-left, blockquote.aligned-left,
+  dd.aligned-left, div.aligned-left {
+    
+  }
+  p.aligned-right, blockquote.aligned-right,
+  dd.aligned-right, div.aligned-right {
+    text-align: right ;
+  }
+  p.aligned-justify, blockquote.aligned-justify,
+  dd.aligned-justify, div.aligned-justify {
+    ;
+  }
+  /* An image that starts a paragraph must not take the indent: sized to the
+     column, it would overhang by the indent and paint a strip on the next page
+     (#6198). applyImageStyle marks such paragraphs; selectors can't see text,
+     so :only-child also matched a footnote icon inside text. */
+  p.leading-image {
+    text-indent: initial !important;
+  }
+  blockquote[align="center"], div[align="center"],
+  p[align="center"], dd[align="center"],
+  p.aligned-center, blockquote.aligned-center,
+  dd.aligned-center, div.aligned-center,
+  li p, ol p, ul p, td p {
+    text-indent: initial !important;
+  }
+  /* Some converted books use an inline-only <blockquote> for every paragraph
+     (#6656); under override it is spaced like a <p>, while a quote wrapping
+     block content keeps its indent. */
+  p {
+    margin-left: 0.6em ;
+    margin-right: 0.6em ;
+    margin-top: unset ;
+    margin-bottom: unset ;
+    
+    
+    
+    
+  }
+  div {
+    
+    
+    
+    
+  }
+  p > font:only-child { 
+    display: flow-root; 
+  }
+
+  :lang(zh), :lang(ja), :lang(ko) {
+    widows: 1;
+    orphans: 1;
+  }
+
+  /* workaround for some badly designed epubs */
+  div.left *, p.left * { text-align: left; }
+  div.right *, p.right * { text-align: right; }
+  div.center *, p.center * { text-align: center; }
+  div.justify *, p.justify * { text-align: justify; }
+
+  img.pi {
+    transform: rotate(90deg);
+    transform-origin: center;
+    height: 2em;
+    width: 1.4em;
+    vertical-align: unset;
+  }
+
+  .nonindent, .noindent {
+    text-indent: unset !important;
+  }
+
+
+  :where(html:lang(zh), html:lang(ja), html:lang(ko)) {
+    widows: 1;
+    orphans: 1;
+  }
+
+
+    html {
+      --serif: "Bitter", "LXGW WenKai GB Screen", "Literata", "Merriweather", "Roboto Slab", "Vollkorn", "PT Serif", "LXGW WenKai TC", "GuanKiapTsingKhai-T", "Source Han Serif CN", "Huiwen-MinchoGBK", "KingHwa_OldSong", "Georgia", "Times New Roman", "MiSans L3", serif;
+      --sans-serif: "Roboto", "LXGW WenKai GB Screen", "Noto Sans", "Open Sans", "PT Sans", "Helvetica", "Noto Sans SC", "Noto Sans TC", "MiSans L3", sans-serif;
+      --monospace: "Consolas", "Fira Code", "Courier New", "Lucida Console", "PT Mono", monospace;
+      
+      --font-size: 16px;
+      --min-font-size: 8px;
+      --font-weight: 400;
+    }
+    html, body {
+      font-size: 16px !important;
+      font-weight: 400;
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
+    }
+    /* Zero specificity (:where) so ANY ebook font-family declaration — even
+       one on the html element itself, at equal (0,0,1) specificity — wins the
+       cascade regardless of injection order. Books like Pandoc-generated
+       EPUBs declare their font on the html element; a plain html rule here
+       ties on specificity and wins only by being appended later, silently
+       overriding the book's embedded font with the app's default font
+       (mobile especially, whose default font is sans-serif). */
+    :where(html) {
+      font-family: var(--serif) ;
+    }
+    /* higher specificity than ebook built-in font styles */
+    html body {
+      
+    }
+    font[size="1"] {
+      font-size: 8px;
+    }
+    font[size="2"] {
+      font-size: 12px;
+    }
+    font[size="3"] {
+      font-size: 16px;
+    }
+    font[size="4"] {
+      font-size: 19.2px;
+    }
+    font[size="5"] {
+      font-size: 24px;
+    }
+    font[size="6"] {
+      font-size: 32px;
+    }
+    font[size="7"] {
+      font-size: 48px;
+    }
+    /* hardcoded inline font size */
+    [style*="font-size: 16px"], [style*="font-size:16px"] {
+      font-size: 1rem !important;
+    }
+    /* The revert pass below deliberately excludes pre/code/kbd, so this is the
+       only rule that applies the app's code font and it has to swap sides with
+       the toggle. Off: zero specificity, so a book's own code font wins. On:
+       above the book, and !important is not enough on its own because
+       specificity still breaks ties between important author declarations. */
+    :where(pre, code, kbd) {
+      font-family: var(--monospace) ;
+      font-variant-ligatures: none;
+    }
+    body *:not(pre, code, kbd, .code):not(pre *, code *, kbd *, .code *) {
+      
+    }
+    
+  
+
+    html {
+      --bg-texture-id: none;
+      --theme-bg-color: #ffffff;
+      --theme-fg-color: #000000;
+      --theme-primary-color: #0066cc;
+      --override-color: false;
+      color-scheme: light;
+    }
+    html, body {
+      color: #000000;
+    }
+    
+    html[has-background], body[has-background] {
+      --background-set: var(--theme-bg-color);
+    }
+    html {
+      background-color: var(--theme-bg-color, transparent);
+      background: var(--background-set, none);
+    }
+    body {
+      
+      
+    }
+    section, aside, blockquote, article, nav, header, footer, main, figure,
+    div, p, font, h1, h2, h3, h4, h5, h6, li, span {
+      
+      
+      
+    }
+    pre, span { /* inline code blocks */
+      
+    }
+    a:any-link {
+      
+    }
+    /* left off hovered links, so a book's own a:hover style applies (#6859) */
+    a:any-link:where(:not(:hover)) {
+      text-decoration: none;
+    }
+    body.pbg {
+      
+    }
+    /* When inverting in dark mode, invert(100%) must stay the effective filter
+       (a later filter declaration would discard it), and multiply must not
+       apply: multiply with a dark page background erases the image (#5250). */
+    img {
+      
+      
+      
+    }
+    
+    svg, img {
+      ;
+    }
+    /* horizontal rule #1649 */
+    *:has(> hr.background-img):not(body) {
+      background-color: #ffffff;
+    }
+    hr.background-img {
+      mix-blend-mode: multiply;
+    }
+    p[width][height] > img:only-child {
+      mix-blend-mode: multiply;
+    }
+    /* inline images */
+    *:has(> img.has-text-siblings):not(body) {
+      
+    }
+    p img.has-text-siblings, span img.has-text-siblings, sup img.has-text-siblings {
+      mix-blend-mode: multiply;
+    }
+    table:has(> colgroup) {
+      table-layout: fixed;
+    }
+    /* break-word, never anywhere: overflow-wrap:anywhere (and its legacy alias
+       word-break:break-word) count mid-word break opportunities in min-content
+       sizing, which drops every cell's minimum to a single character. Auto table
+       layout then hands the whole width to the widest column and shreds a short
+       label column into a stack of letters (#5681). break-word leaves intrinsic
+       sizes alone and still breaks a long token that overflows its cell; a table
+       too wide for its column scrolls in its wrapper instead (#4029, #4391). */
+    td, th {
+      overflow-wrap: break-word;
+    }
+    /* code */
+    body.theme-dark code {
+      
+      
+      
+    }
+    blockquote {
+      
+    }
+    /* Only tint table descendants when the user has opted into color override.
+       By default, leave them transparent so a plain table (and the invisible
+       spacer cells some books use for vertical layout) keeps the page
+       background instead of a different shade. Illegible light/zebra table
+       backgrounds are handled separately by the dark-mode light-background
+       rewriters (getDarkModeLightBackgroundOverrides / transformStylesheet).
+       See #4419 (and #2377, which this gate originally fixed). */
+    blockquote, table * {
+      
+      
+    }
+    /* override inline hardcoded text color */
+    font[color="#000000"], font[color="#000"], font[color="black"],
+    font[color="rgb(0,0,0)"], font[color="rgb(0, 0, 0)"],
+    *[style*="color: rgb(0,0,0)"], *[style*="color: rgb(0, 0, 0)"],
+    *[style*="color: #000"], *[style*="color: #000000"], *[style*="color: black"],
+    *[style*="color:rgb(0,0,0)"], *[style*="color:rgb(0, 0, 0)"],
+    *[style*="color:#000"], *[style*="color:#000000"], *[style*="color:black"] {
+      color: #000000 !important;
+    }
+    
+    /* for the Gutenberg eBooks */
+    #pg-header * {
+      color: inherit !important;
+    }
+    .x-ebookmaker, .x-ebookmaker-cover, .x-ebookmaker-coverpage {
+      background-color: unset !important;
+    }
+    /* for the Feedbooks eBooks */
+    .chapterHeader, .chapterHeader * {
+      border-color: unset;
+      background-color: #ffffff !important;
+    }
+    .calibre {
+      color: unset;
+      background-color: unset;
+    }
+  
+
+
+  .translation-source {
+  }
+  .translation-target {
+  }
+  /* The original is wrapped rather than erased so its CFIs stay resolvable;
+     cfi-skip keeps the wrapper invisible to CFI indexing. */
+  .translation-source-hidden {
+    display: none !important;
+  }
+  .translation-target.hidden {
+    display: none !important;
+  }
+  .translation-target-block {
+    display: block !important;
+    
+    
+  }
+  .translation-target-toc {
+    display: block !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+
+  /* Warichu (割注/夹注) — double-line inline annotation */
+  .warichu-pending {
+    display: inline;
+    font-size: 0.5em;
+    line-height: 1.1;
+  }
+  .warichu-chunk {
+    display: inline-block;
+    line-height: 1.1;
+    font-size: 0.5em;
+    text-indent: 0;
+    vertical-align: middle !important;
+    width: 1lh !important;
+    text-align: center !important;
+  }
+  .warichu-chunk .warichu-line {
+    display: inline;
+  }
+  .warichu-open,
+  .warichu-close {
+    display: inline;
+    font-size: 0.5em;
+    vertical-align: middle;
+    line-height: 1.1;
+  }
+
+
+  rt {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  rp {
+    display: none !important;
+  }
+  ruby.wl-gloss {
+    cursor: help;
+  }
+  ruby.wl-gloss > rt {
+    font-size: 0.5em;
+    line-height: 1.1;
+    opacity: 0.7;
+    font-weight: normal;
+    text-align: center;
+  }
+
+

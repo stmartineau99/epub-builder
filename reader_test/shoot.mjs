@@ -1,4 +1,4 @@
-// Playwright from readest's node_modules (readest/ sits next to tools/, see ~/Documents/Chinese/CONTEXT.md)
+// Playwright from readest's node_modules (readest/ sits next to tools/, see ~/Chinese/CONTEXT.md)
 const { chromium, webkit } = await import(new URL('../../../readest/node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/index.mjs', import.meta.url))
 const [,, engine, file, flow, out] = process.argv
 const browser = engine === 'webkit' ? await webkit.launch() : await chromium.launch({ channel: 'chrome' })
